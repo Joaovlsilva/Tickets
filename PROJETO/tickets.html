@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Tickets</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button onclick="window.location.href='index.html'" style="position: absolute; top: 20px; left: 20px; z-index: 1000; border-radius: 20px; transform: scale(1.35);">← Voltar ao Cadastro</button>
+  
+  <div class="container">
+    <div class="card" style="max-width: 1100px; width: 100%;">
+      <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+        <div class="logo-icon" style="margin-right: 15px; margin-bottom: 0; font-size: 36px;">📋</div>
+        <h2 class="title" style="margin-bottom: 0;">📌 Painel de Tickets</h2>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+        <button onclick="mostrarFormTicket()">➕ Abrir Ticket</button>
+        <input type="text" id="buscar" placeholder="🔎 Buscar ticket..." onkeyup="filtrarTickets()">
+      </div>
+
+      <!-- Abas -->
+      <div class="tabs">
+        <button class="tab active" onclick="trocarAba('abertos')">Tickets Abertos</button>
+        <button class="tab" onclick="trocarAba('fechados')">Tickets Fechados</button>
+      </div>
+
+      <!-- Lista de tickets -->
+      <table class="tabela-tickets" id="listaTickets">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Cliente</th>
+            <th>Atendente</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+            <th>Data/Hora</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="8" style="text-align:center;">Carregando tickets...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Popup para abrir/editar ticket -->
+  <div id="overlayTicket" class="overlay hidden">
+    <div class="popup" style="width: 450px; text-align: left;">
+      <h2 id="tituloPopup">Abrir Novo Ticket</h2>
+
+      <label>Cliente</label>
+      <input type="text" id="clienteTicket" required>
+
+      <label>Atendente</label>
+      <input type="text" id="atendenteTicket" required>
+
+      <label>Título</label>
+      <input type="text" id="tituloTicket" required>
+
+      <label>Descrição</label>
+      <textarea id="descricaoTicket" required></textarea>
+
+      <label>Prioridade</label>
+      <select id="prioridadeTicket">
+        <option value="Baixa">Baixa</option>
+        <option value="Média">Média</option>
+        <option value="Alta">Alta</option>
+      </select>
+
+      <div style="margin-top: 15px; text-align: right;">
+        <button id="btnSalvar" onclick="salvarTicket()">Salvar</button>
+        <button onclick="fecharFormTicket()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:5500/tickets";
+    let ticketEditando = null;
+    let abaAtiva = 'abertos';
+
+    // Carregar tickets ao abrir a página
+    window.onload = () => {
+      carregarTickets();
+    };
+
+    function trocarAba(aba) {
+      abaAtiva = aba;
+      
+      // Atualizar visual das abas
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      // Recarregar tickets
+      carregarTickets();
+    }
+
+    async function carregarTickets() {
+      try {
+        const res = await fetch(API_URL);
+        const todosTickets = await res.json();
+      
+      // Filtrar tickets por status da aba ativa
+      const tickets = todosTickets.filter(ticket => {
+        if (abaAtiva === 'abertos') {
+          return ticket.status === 'Aberto';
+        } else {
+          return ticket.status === 'Fechado';
+        }
+      });
+
+      const lista = document.querySelector("#listaTickets tbody");
+      lista.innerHTML = "";
+
+      if (tickets.length === 0) {
+        const mensagem = abaAtiva === 'abertos' ? 'Nenhum ticket aberto.' : 'Nenhum ticket fechado.';
+        lista.innerHTML = `<tr><td colspan='8' style='text-align:center;'>${mensagem}</td></tr>`;
+        return;
+      }
+
+      tickets.forEach(ticket => {
+        const tr = document.createElement("tr");
+        tr.dataset.id = ticket.id;
+        tr.dataset.descricao = ticket.descricao;
+        tr.innerHTML = `
+          <td>#${ticket.id}</td>
+          <td>${ticket.titulo}</td>
+          <td>${ticket.cliente}</td>
+          <td>${ticket.atendente}</td>
+          <td>${ticket.prioridade}</td>
+          <td><span class="status ${ticket.status.toLowerCase()}">${ticket.status}</span></td>
+          <td>${ticket.dataHora}</td>
+          <td>
+            ${ticket.status === 'Aberto' ? 
+              `<button onclick="mostrarFormTicket(true, ${ticket.id})">Editar</button>
+               <button onclick="fecharTicket(${ticket.id})">Fechar</button>` :
+              `<button onclick="reabrirTicket(${ticket.id})">Reabrir</button>`
+            }
+          </td>
+        `;
+        lista.appendChild(tr);
+      });
+      } catch (error) {
+        const lista = document.querySelector("#listaTickets tbody");
+        lista.innerHTML = "<tr><td colspan='8' style='text-align:center; color: red;'>Erro: Servidor não disponível. Inicie o servidor com 'node server.js'</td></tr>";
+      }
+    }
+
+    function mostrarFormTicket(edit = false, id = null) {
+      document.getElementById("overlayTicket").classList.remove("hidden");
+
+      if (edit && id) {
+        ticketEditando = id;
+        document.getElementById("tituloPopup").innerText = "✏️ Editar Ticket";
+
+        const linha = document.querySelector(`tr[data-id='${id}']`);
+        document.getElementById("clienteTicket").value = linha.children[2].innerText;
+        document.getElementById("atendenteTicket").value = linha.children[3].innerText;
+        document.getElementById("tituloTicket").value = linha.children[1].innerText;
+        document.getElementById("descricaoTicket").value = linha.dataset.descricao;
+        document.getElementById("prioridadeTicket").value = linha.children[4].innerText;
+      } else {
+        ticketEditando = null;
+        document.getElementById("tituloPopup").innerText = "Abrir Novo Ticket";
+        document.getElementById("clienteTicket").value = "";
+        document.getElementById("atendenteTicket").value = "";
+        document.getElementById("tituloTicket").value = "";
+        document.getElementById("descricaoTicket").value = "";
+        document.getElementById("prioridadeTicket").value = "Baixa";
+      }
+    }
+
+    function fecharFormTicket() {
+      document.getElementById("overlayTicket").classList.add("hidden");
+    }
+
+    async function salvarTicket() {
+      const cliente = document.getElementById("clienteTicket").value.trim();
+      const atendente = document.getElementById("atendenteTicket").value.trim();
+      const titulo = document.getElementById("tituloTicket").value.trim();
+      const descricao = document.getElementById("descricaoTicket").value.trim();
+      const prioridade = document.getElementById("prioridadeTicket").value;
+
+      if (!cliente || !atendente || !titulo || !descricao) {
+        alert("Preencha todos os campos.");
+        return;
+      }
+
+      if (ticketEditando) {
+        await fetch(`${API_URL}/${ticketEditando}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cliente, atendente, titulo, descricao, prioridade, status: "Aberto" })
+        });
+      } else {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cliente, atendente, titulo, descricao, prioridade })
+        });
+      }
+
+      fecharFormTicket();
+      carregarTickets();
+    }
+
+    async function fecharTicket(id) {
+      await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Fechado" })
+      });
+      carregarTickets();
+    }
+
+    async function reabrirTicket(id) {
+      await fetch(`${API_URL}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Aberto" })
+      });
+      carregarTickets();
+    }
+
+    function filtrarTickets() {
+      const filtro = document.getElementById("buscar").value.toLowerCase();
+      const linhas = document.querySelectorAll("#listaTickets tbody tr");
+
+      linhas.forEach(linha => {
+        const texto = linha.innerText.toLowerCase();
+        linha.style.display = texto.includes(filtro) ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>

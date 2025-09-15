@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <title>Sistema de Tickets - Demo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <form class="card" id="formDemo">
+      <div class="logo-icon">📋</div>
+      <h2 class="title">Sistema de Tickets - Demo</h2>
+      <p style="margin-bottom: 20px; color: #666;">Demonstração do sistema funcionando</p>
+      
+      <button type="button" onclick="mostrarLogin()">🔐 Ver Tela de Login</button>
+      <button type="button" onclick="mostrarTickets()" style="margin-top: 10px;">📋 Ver Sistema de Tickets</button>
+      
+      <div style="margin-top: 20px; font-size: 14px; color: #888;">
+        <p><strong>Senha para teste:</strong> Eloah@1209</p>
+        <p><strong>Funcionalidades:</strong> Login, CRUD de tickets, abas, busca</p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function mostrarLogin() {
+      window.open('index.html', '_blank')
+    }
+    
+    function mostrarTickets() {
+      // Simula login direto
+      localStorage.setItem('demo-logado', 'true')
+      window.open('tickets.html', '_blank')
+    }
+  </script>
+</body>
+</html>

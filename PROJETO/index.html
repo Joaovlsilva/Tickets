@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  
+  <title>Cadastro</title>
+  
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Formulário de Cadastro -->
+    <form class="card" id="formCadastro">
+      <div class="logo-icon">📋</div>
+      <h2 class="title">Login</h2>
+
+      <input type="text" id="nome" placeholder="Nome" required />
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="password" id="senha" placeholder="Senha" required />
+
+      <button type="submit">Entrar</button>
+      
+    </form>
+  </div>
+
+  <!-- tela de quando aprova o cadastro-->
+  <div id="overlaySucesso" class="overlay hidden">
+    <div class="popup">
+      <h2>Bem-vindo!</h2>
+      <button id="fecharSucesso">Vamos la!</button>
+    </div>
+  </div>
+
+  <!-- Popup de Senha Inválida -->
+  <div id="overlayErro" class="overlay hidden">
+    <div class="popup">
+      <h2>Senha Fraca!</h2>
+      <p>
+        Sua senha não atende aos requisitos de segurança. Verifique se ela contém:
+      </p>
+      <ul>
+        <li>✔ Pelo menos <strong>8 caracteres</strong></li>
+        <li>✔ Pelo menos <strong>1 letra maiúscula</strong></li>
+        <li>✔ Pelo menos <strong>1 número</strong></li>
+        <li>✔ Pelo menos <strong>1 caractere especial</strong></li>
+      </ul>
+      <p>Por favor, ajuste sua senha e tente novamente.</p>
+      <button id="fecharErro">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Popup de Reset de Senha -->
+  <div id="overlayResetSenha" class="overlay hidden">
+    <div class="popup">
+      <h2>Recuperação de Senha</h2>
+      <p>Você excedeu o número máximo de tentativas de senha. Por favor, preencha os dados abaixo para receber um código de segurança.</p>
+      <input type="email" id="resetEmail" placeholder="Digite seu email" />
+      <input type="tel" id="resetTelefone" placeholder="Digite seu telefone" />
+      <button id="enviarCodigo">Enviar Código</button>
+      <button id="fecharResetSenha">Fechar</button>
+    </div>
+  </div>
+
+  
+
+  <script src="script.js"></script>
+</body>
+</html>
